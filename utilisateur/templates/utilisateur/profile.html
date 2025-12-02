@@ -1,0 +1,133 @@
+{% extends 'evenement/base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}Mon Profil{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+
+            <!-- PROFILE CARD -->
+            <div class="card shadow-lg rounded-4 overflow-hidden profile-card">
+
+                <!-- HEADER -->
+                <div class="profile-header text-center position-relative bg-gradient-primary text-white py-5">
+                    <div class="rounded-circle bg-white text-primary d-inline-flex justify-content-center align-items-center mb-3 profile-avatar">
+                        {{ request.user.username|first|upper }}
+                    </div>
+                    <h3 class="fw-bold mb-1">{{ request.user.username }}</h3>
+                    <small class="text-white-50">{{ user.get_role_display }}</small>
+                </div>
+
+                <!-- INFOS -->
+                <ul class="list-group list-group-flush">
+                    <li class="list-group-item d-flex align-items-center justify-content-between">
+                        <div><i class="fa-solid fa-envelope me-3 text-primary"></i><span class="fw-semibold">Email:</span></div>
+                        <div>{{ request.user.email }}</div>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center justify-content-between">
+                        <div><i class="fa-solid fa-phone me-3 text-primary"></i><span class="fw-semibold">Téléphone:</span></div>
+                        <div>{{ request.user.telephone|default:"Non renseigné" }}</div>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center justify-content-between">
+                        <div><i class="fa-solid fa-house me-3 text-primary"></i><span class="fw-semibold">Adresse:</span></div>
+                        <div>{{ request.user.adresse|default:"Non renseignée" }}</div>
+                    </li>
+                    <li class="list-group-item d-flex align-items-center justify-content-between">
+                        <div><i class="fa-solid fa-building me-3 text-primary"></i><span class="fw-semibold">Département:</span></div>
+                        <div>{{ user.departement|default:"-" }}</div>
+                    </li>
+                </ul>
+
+                <!-- ACTIONS -->
+                <div class="card-body d-flex flex-wrap gap-3 justify-content-center mt-3">
+                    <a href="{% url 'utilisateur:edit_profile' %}" class="btn btn-primary btn-lg flex-fill d-flex align-items-center justify-content-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-pen-to-square"></i> Modifier le profil
+                    </a>
+                    <a href="{% url 'utilisateur:password_change' %}" class="btn btn-outline-secondary btn-lg flex-fill d-flex align-items-center justify-content-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-key"></i> Changer le mot de passe
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+/* BACKGROUND GRADIENT HEADER */
+.bg-gradient-primary {
+    background: linear-gradient(135deg, #0d6efd, #4a9fff);
+}
+
+/* CARD STYLING & HOVER */
+.profile-card {
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(12px);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    animation: fadeInUp 0.7s ease;
+}
+.profile-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+}
+
+/* AVATAR */
+.profile-avatar {
+    width: 100px;
+    height: 100px;
+    font-size: 40px;
+    font-weight: bold;
+    transition: transform 0.3s ease;
+}
+.profile-avatar:hover {
+    transform: scale(1.15) rotate(-5deg);
+}
+
+/* LIST GROUP ITEMS */
+.list-group-item {
+    font-size: 0.95rem;
+    transition: background 0.3s ease;
+    cursor: default;
+}
+.list-group-item:hover {
+    background-color: #f8f9fa;
+}
+.fa-solid {
+    min-width: 25px;
+    text-align: center;
+    font-size: 1.2rem;
+}
+
+/* BUTTONS */
+.card-body .btn {
+    transition: all 0.3s ease, transform 0.3s ease;
+}
+.card-body .btn:hover {
+    transform: translateY(-3px) scale(1.02);
+}
+
+/* RESPONSIVE */
+@media (max-width: 576px) {
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        font-size: 32px;
+    }
+    .card-body .btn {
+        font-size: 0.95rem;
+    }
+}
+
+/* ANIMATION */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+{% endblock %}

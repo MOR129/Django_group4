@@ -1,0 +1,72 @@
+{% extends 'evenement/base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block content %}
+
+<div class="container min-vh-100 d-flex justify-content-center align-items-center" style="background: linear-gradient(135deg, #42a5f5, #0d47a1); background-size: 400% 400%; animation: gradientBG 15s ease infinite;">
+    
+    <div class="card shadow-lg p-4 p-md-5 rounded-4" style="max-width: 450px; width: 100%; animation: fadeInUp 0.6s ease;">
+        <!-- Header -->
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-primary"><i class="fa-solid fa-user-plus me-2"></i> Créer un compte</h2>
+            <p class="text-muted">Rejoignez la plateforme des événements universitaires</p>
+        </div>
+
+        <!-- Formulaire -->
+        <form method="post" class="needs-validation" novalidate>
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="mb-3">
+                {{ field.label_tag }}
+                <div class="input-group">
+                    {% if field.name == "username" %}
+                        <span class="input-group-text bg-white"><i class="fa-solid fa-user"></i></span>
+                    {% elif field.name == "email" %}
+                        <span class="input-group-text bg-white"><i class="fa-solid fa-envelope"></i></span>
+                    {% elif field.name == "password1" or field.name == "password2" %}
+                        <span class="input-group-text bg-white"><i class="fa-solid fa-lock"></i></span>
+                    {% endif %}
+                    {{ field|add_class:"form-control" }}
+                </div>
+
+                {% if field.errors %}
+                <div class="text-danger mt-1 small">
+                    {% for error in field.errors %}
+                        <i class="fa-solid fa-circle-exclamation me-1"></i> {{ error }}
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <!-- Bouton -->
+            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                <i class="fa-solid fa-check-circle me-1"></i> S'inscrire
+            </button>
+
+            <!-- Lien vers login -->
+            <p class="text-center text-white-50 mt-3 mb-0">
+                Déjà un compte ? <a href="{% url 'utilisateur:login' %}" class="text-decoration-none fw-semibold text-white">Se connecter</a>
+            </p>
+        </form>
+    </div>
+</div>
+
+<!-- Animations -->
+<style>
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+{% endblock %} 

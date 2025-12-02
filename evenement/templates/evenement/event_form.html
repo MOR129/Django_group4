@@ -1,0 +1,191 @@
+{% extends 'evenement/base.html' %}
+{% load widget_tweaks %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+
+<style>
+/* ---------- GLASS CARD ---------- */
+.glass-card {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(18px);
+    border: 1px solid rgba(255,255,255,0.55);
+    box-shadow: 0 25px 45px rgba(0,0,0,0.10);
+    border-radius: 24px;
+    animation: fadeIn 0.6s ease forwards;
+}
+
+/* ---------- INPUT ICONS ---------- */
+.input-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6c757d;
+    font-size: 1.2rem;
+    z-index: 10;
+}
+
+/* Floating group adjustments */
+.floating-group label {
+    padding-left: 42px !important;
+}
+
+.floating-group input,
+.floating-group textarea,
+.floating-group select {
+    padding-left: 42px !important;
+}
+
+/* ---------- IMAGE PREVIEW ---------- */
+.image-preview {
+    max-height: 250px;
+    width: 100%;
+    border-radius: 20px;
+    object-fit: cover;
+    display: none;
+    transition: .4s ease;
+    border: 2px solid #e5e7eb;
+}
+
+/* ---------- BUTTON ---------- */
+.btn-save {
+    font-size: 1.05rem;
+    font-weight: 600;
+    transition: 0.25s ease;
+}
+.btn-save:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 8px 20px rgba(78,115,223,0.35);
+}
+
+/* ---------- ANIMATION ---------- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+<div class="container py-5">
+    <div class="glass-card p-4 p-md-5 mx-auto" style="max-width: 880px;">
+
+        <!-- HEADER -->
+        <div class="text-center mb-4">
+            <h2 class="fw-bold display-6">{{ title }}</h2>
+            <p class="text-muted">Veuillez renseigner les informations de l’événement</p>
+        </div>
+
+        <form id="eventForm" method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="mb-4 position-relative floating-group">
+
+                <!-- Icones dynamiques -->
+                {% if field.name == "titre" %}
+                    <i class="fa-solid fa-heading input-icon"></i>
+                {% elif field.name == "date" %}
+                    <i class="fa-solid fa-calendar input-icon"></i>
+                {% elif field.name == "heure" %}
+                    <i class="fa-solid fa-clock input-icon"></i>
+                {% elif field.name == "lieu" %}
+                    <i class="fa-solid fa-location-dot input-icon"></i>
+                {% elif field.name == "capacite" %}
+                    <i class="fa-solid fa-users input-icon"></i>
+                {% elif field.name == "categorie" %}
+                    <i class="fa-solid fa-tags input-icon"></i>
+                {% elif field.name == "image" %}
+                    <i class="fa-solid fa-image input-icon"></i>
+                {% elif field.name == "description" %}
+                    <i class="fa-solid fa-align-left input-icon"></i>
+                {% endif %}
+
+                <!-- Champs -->
+                <div class="form-floating">
+                    {% if field.name == "description" %}
+                        <textarea class="form-control" rows="4" name="{{ field.name }}">{{ field.value }}</textarea>
+                    {% else %}
+                        {{ field|add_class:"form-control" }}
+                    {% endif %}
+                    <label>{{ field.label }}</label>
+                </div>
+
+                <!-- Errors -->
+                {% for error in field.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+
+                <!-- Compteur description -->
+                {% if field.name == "description" %}
+                    <div class="text-end mt-1">
+                        <small id="descCount" class="text-muted">0 / 1000 caractères</small>
+                    </div>
+                {% endif %}
+
+                <!-- Preview image -->
+                {% if field.name == "image" %}
+                    <div class="mt-3">
+                        <img id="imgPreview" class="image-preview shadow-sm">
+                        <button type="button" id="removeImage" class="btn btn-sm btn-outline-danger mt-2 d-none">
+                            Supprimer l'image
+                        </button>
+                    </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <!-- BOUTON -->
+            <button class="btn btn-primary btn-lg w-100 py-3 rounded-3 shadow btn-save">
+                <i class="fa-solid fa-floppy-disk me-2"></i> Enregistrer l’événement
+            </button>
+        </form>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+
+    const descField = document.querySelector('textarea[name="description"]');
+    const descCount = document.getElementById('descCount');
+    const imgField = document.querySelector('input[name="image"]');
+    const imgPreview = document.getElementById('imgPreview');
+    const removeImageBtn = document.getElementById('removeImage');
+    const MAX_DESC = 1000;
+
+    // Compteur description
+    if(descField){
+        const updateDesc = () => {
+            descCount.textContent = `${descField.value.length} / ${MAX_DESC} caractères`;
+        };
+        updateDesc();
+        descField.addEventListener('input', updateDesc);
+    }
+
+    // Preview image
+    if(imgField){
+        imgField.addEventListener('change', () => {
+            const file = imgField.files[0];
+            if(file){
+                const reader = new FileReader();
+                reader.onload = e => {
+                    imgPreview.src = e.target.result;
+                    imgPreview.style.display = "block";
+                    removeImageBtn.classList.remove("d-none");
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        removeImageBtn.addEventListener("click", () => {
+            imgField.value = "";
+            imgPreview.style.display = "none";
+            removeImageBtn.classList.add("d-none");
+        });
+    }
+
+});
+</script>
+
+{% endblock %}

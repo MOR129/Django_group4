@@ -1,0 +1,211 @@
+{% extends 'evenement/base.html' %}
+{% load static %}
+
+{% block title %}Tous les événements{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-5">
+        <h2 class="fw-bold display-6 text-gradient">
+            📅 Tous les événements
+        </h2>
+
+        <a href="{% url 'evenement:event_create' %}"
+           class="btn btn-primary btn-lg rounded-pill shadow px-4 btn-glow">
+            <i class="fa-solid fa-plus me-2"></i> Ajouter un événement
+        </a>
+    </div>
+
+    {% if events %}
+    <div class="row g-4">
+
+        {% for event in events %}
+        <div class="col-md-6 col-lg-4">
+            <div class="card event-card shadow border-0 rounded-4 overflow-hidden position-relative">
+
+                <!-- IMAGE -->
+                {% if event.image %}
+                <img src="{{ event.image.url }}" class="card-img-top event-img" alt="{{ event.titre }}">
+                {% else %}
+                <div class="event-img-placeholder d-flex align-items-center justify-content-center">
+                    <i class="fa-solid fa-image fa-3x text-muted"></i>
+                </div>
+                {% endif %}
+
+                <div class="card-body p-4">
+
+                    <!-- TITLE -->
+                    <h5 class="card-title fw-bold text-dark mb-2">
+                        {{ event.titre }}
+                    </h5>
+
+                    <!-- CATEGORY -->
+                    <span class="badge bg-gradient-primary text-white px-3 py-2 rounded-pill small mb-3">
+                        <i class="fa-solid fa-tag me-1"></i>
+                        {{ event.categorie }}
+                    </span>
+
+                    <!-- DESCRIPTION -->
+                    <p class="text-muted small mb-4 text-truncate">
+                        {{ event.description }}
+                    </p>
+
+                    <!-- DATE & PLACES -->
+                    <div class="d-flex justify-content-between text-muted small mb-4">
+                        <span>
+                            <i class="fa-solid fa-calendar-days me-1"></i>
+                            {{ event.date|date:"d/m/Y" }}
+                            {% if event.heure %} • {{ event.heure|time:"H:i" }}{% endif %}
+                        </span>
+
+                        <span class="fw-semibold">
+                            <i class="fa-solid fa-users me-1"></i>
+                            {{ event.places_restantes }} pl.
+                        </span>
+                    </div>
+
+                    <!-- BUTTONS -->
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'evenement:event_detail' event.id %}"
+                           class="btn btn-outline-primary flex-fill rounded-pill btn-sm btn-glow">
+                            <i class="fa-solid fa-eye me-1"></i> Voir
+                        </a>
+
+                        {% if request.user == event.createur or request.user.is_staff %}
+                        <a href="{% url 'evenement:event_update' event.id %}"
+                           class="btn btn-outline-secondary flex-fill rounded-pill btn-sm btn-glow">
+                            <i class="fa-solid fa-pen-to-square me-1"></i> Modifier
+                        </a>
+
+                        <form method="post" action="{% url 'evenement:event_delete' event.id %}"
+                              class="flex-fill"
+                              onsubmit="return confirm('Voulez-vous vraiment supprimer cet événement ?');">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-danger rounded-pill btn-sm w-100 btn-glow">
+                                <i class="fa-solid fa-trash me-1"></i> Supprimer
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+    {% else %}
+    <!-- EMPTY STATE -->
+    <div class="text-center mt-5">
+        <img src="{% static 'img/empty.svg' %}" class="mb-3 opacity-75" style="max-height:220px;">
+        <h5 class="text-muted fw-light">Aucun événement disponible pour le moment.</h5>
+    </div>
+    {% endif %}
+
+</div>
+
+<!-- INSCRIPTIONS -->
+<div class="container py-5">
+    <h3 class="fw-bold mb-4 text-gradient">🧾 Gestion des inscriptions</h3>
+
+    <div class="card glass-card shadow-sm border-0 rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Événement</th>
+                        <th>Utilisateur</th>
+                        <th>Statut</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in inscriptions %}
+                    <tr>
+                        <td class="fw-semibold">{{ i.evenement.titre }}</td>
+                        <td>{{ i.utilisateur.username }}</td>
+                        <td>
+                            {% if i.statut == 'attente' %}
+                                <span class="badge bg-warning text-dark rounded-pill px-3">⏳ En attente</span>
+                            {% elif i.statut == 'valide' %}
+                                <span class="badge bg-success rounded-pill px-3">✔ Validé</span>
+                            {% elif i.statut == 'refuse' %}
+                                <span class="badge bg-danger rounded-pill px-3">✖ Refusé</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if i.statut == 'attente' %}
+                                <a href="{% url 'valider_inscription' i.id %}"
+                                   class="btn btn-success btn-sm rounded-pill px-3 me-2 btn-glow">
+                                    <i class="fa-solid fa-check me-1"></i> Valider
+                                </a>
+                                <a href="{% url 'refuser_inscription' i.id %}"
+                                   class="btn btn-danger btn-sm rounded-pill px-3 btn-glow">
+                                    <i class="fa-solid fa-xmark me-1"></i> Refuser
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- CUSTOM CSS -->
+<style>
+/* Card hover effect */
+.event-card {
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(12px);
+    transition: transform .3s ease, box-shadow .3s ease;
+}
+
+.event-card:hover {
+    transform: translateY(-8px) scale(1.03);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+}
+
+/* Event image */
+.event-img {
+    height: 220px;
+    object-fit: cover;
+}
+
+.event-img-placeholder {
+    height: 220px;
+    background: #f8f9fa;
+}
+
+/* Gradient badges and headers */
+.bg-gradient-primary {
+    background: linear-gradient(45deg, #0d6efd, #4dabf7);
+}
+
+.text-gradient {
+    background: linear-gradient(90deg, #224abe, #4e73df);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+/* Buttons glow effect */
+.btn-glow {
+    transition: 0.25s ease;
+}
+.btn-glow:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 6px 18px rgba(78,115,223,0.35);
+}
+
+/* Glass card for table */
+.glass-card {
+    background: rgba(255,255,255,0.75);
+    backdrop-filter: blur(12px);
+}
+</style>
+
+{% endblock %}

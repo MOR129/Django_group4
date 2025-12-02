@@ -1,0 +1,175 @@
+{% extends 'evenement/base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}Modifier Profil{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 700px;">
+    <div class="card shadow-lg border-0 rounded-4 overflow-hidden profile-card">
+
+        <!-- HEADER -->
+        <div class="profile-header text-center text-white py-5"
+             style="background: linear-gradient(135deg, #0d6efd, #4a9fff); position: relative;">
+
+            <!-- AVATAR -->
+            <div class="avatar-wrapper mx-auto mb-3 position-relative">
+                <img id="avatarPreview" src="{% static 'img/default-avatar.png' %}" 
+                     class="avatar-circle shadow" alt="Avatar">
+                <label for="id_avatar" class="avatar-overlay">
+                    <i class="fa-solid fa-camera"></i>
+                </label>
+            </div>
+
+            <h2 class="fw-bold mb-1">Modifier mon profil</h2>
+            <p class="text-light mb-0">Mettez à jour vos informations personnelles</p>
+        </div>
+
+        <!-- FORM -->
+        <div class="p-4 p-md-5 bg-white">
+            <form method="post" enctype="multipart/form-data" class="needs-validation" novalidate>
+                {% csrf_token %}
+
+                {% for field in form %}
+                <div class="mb-4">
+                    <label class="form-label fw-semibold">{{ field.label }}</label>
+                    <div class="input-group input-group-lg">
+                        <span class="input-group-text bg-light rounded-start">
+                            <i class="fa-solid fa-circle-user text-primary"></i>
+                        </span>
+                        {{ field|add_class:"form-control rounded-end" }}
+                    </div>
+                    {% if field.help_text %}
+                        <small class="text-muted">{{ field.help_text }}</small>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <div class="text-danger small">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+
+                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold rounded-3 btn-lg mt-3">
+                    <i class="fa-solid fa-save me-2"></i> Enregistrer les modifications
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="my-4 text-center">
+                <hr class="w-50 mx-auto opacity-75">
+            </div>
+
+            <!-- DELETE ACCOUNT -->
+            <div class="text-center">
+                <a href="#" class="btn btn-outline-danger px-4 py-2 rounded-3"
+                   onclick="return confirm('Voulez-vous vraiment supprimer votre compte ?');">
+                    <i class="fa-solid fa-trash me-2"></i> Supprimer mon compte
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SCRIPT: VALIDATION + AVATAR PREVIEW -->
+<script>
+(() => {
+    'use strict';
+    const forms = document.querySelectorAll('.needs-validation');
+    forms.forEach(form => {
+        form.addEventListener('submit', event => {
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+            form.classList.add('was-validated');
+        }, false);
+    });
+
+    // Avatar preview
+    const avatarInput = document.getElementById('id_avatar');
+    const avatarPreview = document.getElementById('avatarPreview');
+    if (avatarInput) {
+        avatarInput.addEventListener('change', () => {
+            const file = avatarInput.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = e => avatarPreview.src = e.target.result;
+                reader.readAsDataURL(file);
+            }
+        });
+    }
+})();
+</script>
+
+<style>
+/* CARD */
+.profile-card {
+    animation: fadeIn 0.7s ease;
+}
+
+/* FADE ANIMATION */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px);}
+    to { opacity: 1; transform: translateY(0);}
+}
+
+/* AVATAR CIRCLE */
+.avatar-wrapper {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin-top: -60px;
+}
+.avatar-circle {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid rgba(255,255,255,0.8);
+    transition: transform 0.3s ease;
+}
+.avatar-circle:hover {
+    transform: scale(1.08);
+}
+.avatar-overlay {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    background: #0d6efd;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: transform 0.3s ease;
+}
+.avatar-overlay:hover {
+    transform: scale(1.2);
+}
+
+/* CARD HOVER */
+.profile-card:hover {
+    box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+}
+
+/* INPUT FOCUS */
+.form-control:focus {
+    border-color: #0d6efd !important;
+    box-shadow: 0 0 0 0.2rem rgba(13,110,253,0.25) !important;
+}
+
+/* BUTTON */
+.btn-primary {
+    background: linear-gradient(135deg, #0d6efd, #4a9fff);
+    border: none;
+    transition: all 0.3s ease;
+}
+.btn-primary:hover {
+    background: linear-gradient(135deg, #0a58ca, #297fd4);
+    transform: translateY(-2px);
+}
+</style>
+{% endblock %}

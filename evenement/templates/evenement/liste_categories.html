@@ -1,0 +1,109 @@
+{% load static %}
+
+{% extends 'evenement/base.html' %}
+
+{% block title %}Liste des catégories{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+
+    <!-- HEADER -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold text-gradient">📂 Liste des catégories</h2>
+        <a href="{% url 'evenement:ajouter_categorie' %}" class="btn btn-success btn-lg rounded-pill shadow-sm">
+            <i class="fa-solid fa-plus me-2"></i> Ajouter une catégorie
+        </a>
+    </div>
+
+    {% if categories %}
+    <div class="table-responsive shadow-sm rounded-4 overflow-hidden">
+        <table class="table table-hover align-middle mb-0 bg-white">
+            <thead class="table-light">
+                <tr>
+                    <th>Nom</th>
+                    <th>Description</th>
+                    <th class="text-center">Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for cat in categories %}
+                <tr class="align-middle">
+                    <td class="fw-semibold">{{ cat.nom }}</td>
+                    <td>{{ cat.description|default:"-" }}</td>
+                    <td class="text-center">
+                        <a href="{% url 'evenement:modifier_categorie' cat.id %}" 
+                           class="btn btn-outline-primary btn-sm rounded-pill me-2">
+                            <i class="fa-solid fa-pen-to-square me-1"></i> Modifier
+                        </a>
+
+                        <form method="post" action="{% url 'evenement:supprimer_categorie' cat.id %}" 
+                              style="display:inline;" 
+                              onsubmit="return confirm('Voulez-vous vraiment supprimer cette catégorie ?');">
+                            {% csrf_token %}
+                            <button class="btn btn-outline-danger btn-sm rounded-pill">
+                                <i class="fa-solid fa-trash me-1"></i> Supprimer
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <!-- EMPTY STATE -->
+    <div class="text-center mt-5">
+        <img src="{% static 'img/empty.svg' %}" style="max-height:220px;" class="mb-3 opacity-75">
+        <h5 class="text-muted fw-light">Aucune catégorie pour le moment.</h5>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+/* Gradient title */
+.text-gradient {
+    background: linear-gradient(90deg, #224abe, #4e73df);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+/* Table hover effect */
+.table-hover tbody tr:hover {
+    background-color: rgba(78,115,223,0.05);
+    transform: translateY(-2px);
+    transition: 0.3s;
+}
+
+/* Buttons hover */
+.btn-outline-primary:hover, .btn-outline-danger:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(78,115,223,0.2);
+    transition: 0.25s;
+}
+
+/* Rounded table */
+.table {
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+/* Smooth fade-in animation */
+tbody tr {
+    opacity: 0;
+    animation: fadeInRow 0.5s ease forwards;
+}
+tbody tr:nth-child(1) { animation-delay: 0.05s; }
+tbody tr:nth-child(2) { animation-delay: 0.1s; }
+tbody tr:nth-child(3) { animation-delay: 0.15s; }
+/* continue pattern for more rows if needed */
+
+@keyframes fadeInRow {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+{% endblock %}

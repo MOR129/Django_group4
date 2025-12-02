@@ -1,0 +1,83 @@
+{% load static %}
+
+{% extends 'evenement/base.html' %}
+
+{% block title %}Ajouter une catégorie{% endblock %}
+
+{% block content %}
+
+<div class="container py-5">
+    <div class="glass-card mx-auto p-4 p-md-5" style="max-width: 600px; backdrop-filter: blur(15px); background: rgba(255,255,255,0.8); border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); animation: fadeIn 0.6s ease forwards;">
+        
+        <!-- HEADER -->
+        <div class="text-center mb-4">
+            <h2 class="fw-bold text-gradient">➕ Ajouter une catégorie</h2>
+            <p class="text-muted">Renseignez le nom de la catégorie que vous souhaitez créer.</p>
+        </div>
+
+        <!-- FORM -->
+        <form method="POST" novalidate id="categorieForm">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="mb-4 position-relative">
+                <!-- Icon -->
+                {% if field.name == 'nom' %}
+                    <i class="fa-solid fa-tag input-icon" style="position:absolute; top:50%; left:15px; transform:translateY(-50%); color:#6c757d;"></i>
+                {% endif %}
+
+                <!-- Field -->
+                {{ field|add_class:"form-control ps-5" }}
+
+                <!-- Errors -->
+                {% for error in field.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+
+            <!-- BUTTON -->
+            <button type="submit" class="btn btn-primary btn-lg w-100 rounded-pill btn-glow">
+                <i class="fa-solid fa-plus me-2"></i> Créer la catégorie
+            </button>
+        </form>
+
+    </div>
+</div>
+
+<style>
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Gradient Text */
+.text-gradient {
+    background: linear-gradient(90deg, #224abe, #4e73df);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+/* Button Glow */
+.btn-glow {
+    transition: 0.3s ease;
+}
+.btn-glow:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 8px 20px rgba(78,115,223,0.35);
+}
+</style>
+
+<script>
+// Optional: simple form validation animation
+document.getElementById('categorieForm').addEventListener('submit', function(e){
+    const field = this.querySelector('input');
+    if(!field.value.trim()){
+        e.preventDefault();
+        field.classList.add('is-invalid');
+    }
+});
+</script>
+
+{% endblock %}

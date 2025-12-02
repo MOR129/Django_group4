@@ -1,0 +1,227 @@
+{% extends 'evenement/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+/* ---------------------------------------------------
+   GLOBAL LAYOUT
+--------------------------------------------------- */
+.dashboard-container {
+    display: flex;
+    gap: 30px;
+    animation: fadeIn 0.65s ease-out;
+}
+
+/* ---------------------------------------------------
+   SIDEBAR STYLE PREMIUM
+--------------------------------------------------- */
+.sidebar {
+    width: 270px;
+    background: rgba(255,255,255,0.55);
+    backdrop-filter: blur(14px);
+    border-radius: 20px;
+    padding: 25px;
+    height: calc(100vh - 120px);
+    position: sticky;
+    top: 95px;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.12);
+    border: 1px solid rgba(255,255,255,0.35);
+}
+
+.sidebar h4 {
+    font-weight: 700;
+    margin-bottom: 25px;
+    color: #0d6efd;
+}
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    font-size: 15px;
+    border-radius: 14px;
+    color: #444;
+    margin-bottom: 12px;
+    background: rgba(255,255,255,0.4);
+    transition: all .25s ease;
+}
+
+.sidebar a:hover, .sidebar a.active {
+    background: #0d6efd;
+    color: #fff !important;
+    transform: translateX(6px);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.18);
+}
+
+/* ---------------------------------------------------
+   CARDS NEOMORPHIC
+--------------------------------------------------- */
+.stat-card {
+    padding: 30px;
+    border-radius: 22px;
+    background: #fff;
+    text-align: center;
+    transition: 0.35s;
+    box-shadow:
+        12px 12px 30px rgba(0,0,0,0.12),
+        -12px -12px 30px rgba(255,255,255,0.9);
+}
+
+.stat-card:hover {
+    transform: translateY(-10px);
+    box-shadow:
+        20px 20px 40px rgba(0,0,0,0.18),
+        -20px -20px 40px rgba(255,255,255,1);
+}
+
+.stat-card i {
+    font-size: 50px;
+    margin-bottom: 8px;
+}
+
+/* ---------------------------------------------------
+   CHART BOX
+--------------------------------------------------- */
+.chart-box {
+    padding: 25px;
+    border-radius: 20px;
+    background: #fff;
+    box-shadow:
+        10px 10px 25px rgba(0,0,0,0.10),
+        -10px -10px 25px rgba(255,255,255,0.85);
+    transition: 0.3s ease;
+}
+
+.chart-box:hover {
+    transform: translateY(-6px);
+}
+
+/* Fade animation */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* RESPONSIVE */
+@media (max-width: 992px) {
+    .dashboard-container { flex-direction: column; }
+    .sidebar { width: 100%; height: auto; position: relative; }
+}
+</style>
+
+<div class="dashboard-container">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+        <h4><i class="fa-solid fa-gauge me-2"></i> Administration</h4>
+
+        <a href="#" class="active"><i class="fa-solid fa-chart-simple"></i> Vue générale</a>
+        <a href="{% url 'evenement:event_list' %}"><i class="fa-solid fa-calendar-days"></i> Événements</a>
+        <a href="{% url 'evenement:admin_dashboard' %}"><i class="fa-solid fa-calendar-days"></i> vl </a>
+        <a href="#"><i class="fa-solid fa-users"></i> Utilisateurs</a>
+        <a href="{% url 'inscription:mes_inscriptions' %}"><i class="fa-solid fa-ticket"></i> Inscriptions</a>
+        <a href="#"><i class="fa-solid fa-gear"></i> Paramètres</a>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="flex-grow-1">
+
+        <h2 class="fw-bold text-primary mb-4">
+            <i class="fa-solid fa-chart-line me-2"></i> Tableau de bord
+        </h2>
+
+        <!-- STATS CARDS -->
+        <div class="row g-4">
+
+            <div class="col-md-4 col-sm-6">
+                <div class="stat-card">
+                    <i class="fa-solid fa-users text-primary"></i>
+                    <h2 class="fw-bold">{{ total_users }}</h2>
+                    <p class="text-secondary">Utilisateurs inscrits</p>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-sm-6">
+                <div class="stat-card">
+                    <i class="fa-solid fa-calendar text-success"></i>
+                    <h2 class="fw-bold">{{ total_events }}</h2>
+                    <p class="text-secondary">Événements créés</p>
+                </div>
+            </div>
+
+            <div class="col-md-4 col-sm-6">
+                <div class="stat-card">
+                    <i class="fa-solid fa-ticket text-warning"></i>
+                    <h2 class="fw-bold">{{ total_inscriptions }}</h2>
+                    <p class="text-secondary">Inscriptions enregistrées</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CHARTS -->
+        <div class="row g-4 mt-4">
+
+            <div class="col-xl-6 col-lg-12">
+                <div class="chart-box">
+                    <h5 class="fw-bold text-primary">📊 Inscriptions mensuelles</h5>
+                    <canvas id="inscriptionsChart"></canvas>
+                </div>
+            </div>
+
+            <div class="col-xl-6 col-lg-12">
+                <div class="chart-box">
+                    <h5 class="fw-bold text-success">🧁 Statistiques par catégorie</h5>
+                    <canvas id="statsChart"></canvas>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+<!-- CHART JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+/* ===== BAR CHART ===== */
+new Chart(document.getElementById('inscriptionsChart'), {
+    type: 'bar',
+    data: {
+        labels: {{ labels|safe }},
+        datasets: [{
+            label: 'Inscriptions',
+            data: {{ values|safe }},
+            backgroundColor: 'rgba(13,110,253,0.8)',
+            borderRadius: 12
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false }},
+        scales: { y: { beginAtZero: true }}
+    }
+});
+
+/* ===== DONUT CHART ===== */
+new Chart(document.getElementById('statsChart'), {
+    type: 'doughnut',
+    data: {
+        labels: [{% for s in stats_par_categorie %}'{{ s.categorie }}',{% endfor %}],
+        datasets: [{
+            data: [{% for s in stats_par_categorie %}{{ s.count }},{% endfor %}],
+            backgroundColor: ['#0d6efd','#20c997','#ffc107','#dc3545','#6f42c1','#0dcaf0'],
+        }]
+    },
+    options: {
+        plugins: { legend: { position: 'bottom' }}
+    }
+});
+</script>
+
+{% endblock %}
+

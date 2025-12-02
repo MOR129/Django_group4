@@ -1,0 +1,211 @@
+{% extends 'evenement/base.html' %}
+{% load static %}
+
+{% block title %}{{ event.titre }}{% endblock %}
+
+{% block content %}
+
+<style>
+/* ----- GLOBAL ----- */
+.page-container {
+    animation: fadeIn 0.8s ease forwards;
+}
+
+/* ----- GLASS CARD ----- */
+.glass-card {
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(16px);
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 14px 40px rgba(0,0,0,0.12);
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+}
+.glass-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.18);
+}
+
+/* ----- HERO IMAGE ----- */
+.event-image {
+    height: 440px;
+    width: 100%;
+    border-radius: 20px;
+    object-fit: cover;
+    transition: transform 0.5s ease, filter 0.3s ease;
+}
+.event-image:hover {
+    transform: scale(1.04);
+    filter: brightness(1.07);
+}
+
+/* ----- TITLE GRADIENT ----- */
+.event-title {
+    background: linear-gradient(90deg, #224abe, #4e73df);
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+/* ----- INFO BOX ----- */
+.info-box {
+    background: rgba(255,255,255,0.9);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.info-box:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+}
+
+/* ----- BUTTONS ----- */
+.btn-premium {
+    font-size: 1.1rem;
+    padding: 12px 30px;
+    border-radius: 14px;
+    transition: all 0.3s ease;
+}
+.btn-premium:hover {
+    transform: translateY(-3px) scale(1.03);
+}
+
+/* Glow effect for primary buttons */
+.btn-glow {
+    box-shadow: 0 4px 12px rgba(78,115,223,0.35);
+}
+.btn-glow:hover {
+    box-shadow: 0 8px 22px rgba(78,115,223,0.55);
+}
+
+/* ----- BADGE ----- */
+.badge-category {
+    font-size: 0.95rem;
+    padding: 0.45em 1em;
+    border-radius: 50px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* ----- ANIMATIONS ----- */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(25px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 576px) {
+    .event-image { height: 300px; }
+    .btn-premium { font-size: 1rem; padding: 10px 20px; }
+}
+</style>
+
+<div class="container py-5 page-container">
+    <div class="glass-card p-4 p-md-5 mx-auto" style="max-width: 1080px;">
+
+        <!-- HERO IMAGE -->
+        {% if event.image %}
+            <img src="{{ event.image.url }}" class="event-image mb-4 shadow-sm">
+        {% else %}
+            <div class="d-flex justify-content-center align-items-center bg-light text-muted rounded-4 mb-4" style="height:440px;">
+                <i class="fa-regular fa-image fa-4x"></i>
+            </div>
+        {% endif %}
+
+        <!-- TITLE & CATEGORY -->
+        <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center mb-4">
+            <h1 class="fw-bold event-title">{{ event.titre }}</h1>
+            <span class="badge bg-primary badge-category shadow-sm">
+                <i class="fa-solid fa-tag me-1"></i>{{ event.categorie }}
+            </span>
+        </div>
+
+        <hr class="my-4">
+
+        <!-- INFO GRID -->
+        <div class="row g-4 mb-5">
+
+            <div class="col-md-6">
+                <div class="info-box">
+                    <i class="fa-solid fa-calendar-days text-primary fs-2"></i>
+                    <div>
+                        <p class="text-muted small mb-1">Date & Heure</p>
+                        <strong>{{ event.date|date:"d/m/Y" }}
+                        {% if event.heure %} — {{ event.heure|time:"H:i" }}{% endif %}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-box">
+                    <i class="fa-solid fa-location-dot text-danger fs-2"></i>
+                    <div>
+                        <p class="text-muted small mb-1">Lieu</p>
+                        <strong>{{ event.lieu }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-box">
+                    <i class="fa-solid fa-users text-success fs-2"></i>
+                    <div>
+                        <p class="text-muted small mb-1">Places disponibles</p>
+                        <strong>{{ event.places_restantes }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-box">
+                    <i class="fa-solid fa-user-pen text-dark fs-2"></i>
+                    <div>
+                        <p class="text-muted small mb-1">Organisé par</p>
+                        <strong>{{ event.createur.username }}</strong>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="mb-5">
+            <h3 class="fw-bold mb-3">À propos de l’événement</h3>
+            <p class="text-secondary fs-5">{{ event.description|linebreaks }}</p>
+        </div>
+
+        <hr class="my-4">
+
+        <!-- ACTIONS -->
+        <div class="d-flex flex-wrap gap-3">
+            {% if request.user.is_authenticated %}
+
+                <!-- Inscription -->
+                <form method="post" action="{% url 'inscription:inscrire' event.id %}">
+                    {% csrf_token %}
+                    <button class="btn btn-primary btn-premium btn-glow">
+                        <i class="fa-solid fa-ticket me-2"></i>S’inscrire
+                    </button>
+                </form>
+
+                <!-- Modifier / Supprimer -->
+                {% if request.user == event.createur or request.user.is_staff %}
+                    <a href="{% url 'evenement:event_update' event.id %}" class="btn btn-outline-secondary btn-premium">
+                        <i class="fa-solid fa-pen-to-square me-2"></i>Modifier
+                    </a>
+                    <a href="{% url 'evenement:event_delete' event.id %}" class="btn btn-danger btn-premium">
+                        <i class="fa-solid fa-trash me-2"></i>Supprimer
+                    </a>
+                {% endif %}
+
+            {% else %}
+                <a href="{% url 'utilisateur:login' %}" class="btn btn-primary btn-premium btn-glow">
+                    <i class="fa-solid fa-user-lock me-2"></i>Connectez-vous pour participer
+                </a>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
